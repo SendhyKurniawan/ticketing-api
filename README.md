@@ -15,7 +15,6 @@ Requirements: Go 1.25+ and Docker.
 ```bash
 cp .env.example .env
 docker compose up -d db      # PostgreSQL on :5432
-go mod tidy                  # first time only
 go run ./cmd/api             # http://localhost:8080
 ```
 
@@ -48,6 +47,14 @@ All endpoints live under `/api/v1`. Errors always have the same shape:
 | `DELETE` | `/tickets/{id}` | TCK-503 |
 | `POST` | `/auth/register`, `/auth/login` | TCK-501 |
 
+Create a ticket (`title` 5–200 chars, `priority` is `low`, `medium` or `high`):
+
+```bash
+curl -X POST localhost:8080/api/v1/tickets   -H "Content-Type: application/json"   -d '{"title":"Printer on floor 3 is offline","description":"Shows error E-42","priority":"high","reporter_id":1}'
+```
+
+`reporter_id` comes from the request body for now; TCK-502 moves it to the JWT.
+
 ## Project structure
 
 ```
@@ -70,7 +77,13 @@ A request flows `handler → service → repository`. Handlers never touch the d
 | Environment | Trigger | Config |
 |---|---|---|
 | dev | local / any branch | `.env` |
-| staging | merge to `main` | environment variables on the server |
-| production | tag `v*` | environment variables on the server |
+| staging (planned, TCK-603) | merge to `main` | environment variables on the server |
+| production (planned, TCK-603) | tag `v*` | environment variables on the server |
+
+Today CI runs gofmt, vet, tests and a Docker build on every push; automatic deploys come with TCK-603.
 
 Secrets are never committed. `.env` is git-ignored; `.env.example` lists the variables.
+
+## License
+
+[MIT](LICENSE)

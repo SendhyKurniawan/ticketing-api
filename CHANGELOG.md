@@ -10,3 +10,4 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 - `GET /healthz`.
 - Unit tests for ticket creation and ID validation.
 - Docker, docker-compose and CI (gofmt, vet, test, image build).
+- MIT license.

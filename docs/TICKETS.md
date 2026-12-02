@@ -1,48 +1,48 @@
-# Daftar tiket
+# Ticket backlog
 
-Kerjakan seperti di kantor: buat tiap tiket sebagai **Issue** di GitHub/Gitea, kerjakan di branch `tck-XXX-nama-singkat`, lalu buka **Pull Request** yang menyebut nomor issue-nya (`Closes #12`). Setiap PR wajib menyertakan test kalau mengubah logika.
+Work it like a real team: open each ticket as a GitHub/Gitea **Issue**, work on a branch named `tck-XXX-short-name`, then open a **Pull Request** that references the issue (`Closes #12`). Every PR that changes logic must include tests.
 
-Tiket bertanda ⭐ adalah prioritas kalau waktunya hanya 12–24 jam sebelum wawancara.
+Tickets marked ⭐ are the priority ones.
 
 ---
 
-## Bulan 1: setup dan bug kecil
+## Month 1: setup and small bugs
 
-- [ ] ⭐ **TCK-101 Jalankan service secara lokal.** Ikuti README sampai `GET /healthz` mengembalikan `ok`. Kalau ada langkah yang kurang atau salah, perbaiki README-nya.
-- [ ] **TCK-102 Standar kode.** Tambahkan `.golangci.yml` (golangci-lint v2) dan jalankan di CI. Perbaiki semua warning yang muncul.
-- [ ] **TCK-103 Bug: reporter tidak dicek.** `POST /tickets` dengan `reporter_id` yang tidak ada tetap berhasil. Seharusnya ditolak dengan 422. Buat `UserRepository.Exists` dan test-nya.
+- [ ] ⭐ **TCK-101 Run the service locally.** Follow the README until `GET /healthz` returns `ok`. If a step is missing or wrong, fix the README.
+- [ ] **TCK-102 Code standards.** Add `.golangci.yml` (golangci-lint v2) and run it in CI. Fix every warning it reports.
+- [ ] **TCK-103 Bug: reporter is not checked.** `POST /tickets` with a `reporter_id` that does not exist still succeeds. It should be rejected with 422. Add `UserRepository.Exists` and its tests.
 
-## Bulan 2: task kecil, kode dan dokumen
+## Month 2: small tasks, code and docs
 
-- [ ] **TCK-201 Validasi config.** `APP_ENV` hanya boleh `dev`, `staging` atau `production`, dan `PORT` harus angka. Aplikasi harus berhenti dengan pesan jelas kalau config salah. Tambahkan test untuk `config.Load`.
-- [ ] **TCK-202 Dokumen repositori.** Buat `CONTRIBUTING.md` (aturan nama branch, format commit, cara review) dan `.github/pull_request_template.md`.
-- [ ] **TCK-203 Refactor: helper parse ID.** Pindahkan parsing `:id` ke satu fungsi yang dipakai semua handler.
+- [ ] **TCK-201 Config validation.** `APP_ENV` may only be `dev`, `staging` or `production`, and `PORT` must be a number. The app must stop with a clear message when the config is wrong. Add tests for `config.Load`.
+- [ ] **TCK-202 Repository docs.** Add `CONTRIBUTING.md` (branch naming, commit format, review process) and `.github/pull_request_template.md`.
+- [ ] **TCK-203 Refactor: ID parsing helper.** Move `:id` parsing into one function used by every handler.
 
-## Bulan 3: task sedang, error handling, lapisan kode, unit test
+## Month 3: medium tasks, error handling, layering, unit tests
 
-- [ ] ⭐ **TCK-301 Error validasi per field.** Ganti pesan mentah dari validator menjadi:
+- [ ] ⭐ **TCK-301 Per-field validation errors.** Replace the raw validator message with:
   `{"error":{"code":"validation_error","message":"...","fields":{"title":"min 5 characters"}}}`
-- [ ] **TCK-302 Recovery dalam format JSON.** Ganti `gin.Recovery()` dengan middleware yang mencatat panic beserta stack trace dan `request_id` ke log, lalu mengembalikan error 500 dalam format standar.
-- [ ] **TCK-303 Jangan bocorkan error database.** Ubah unique violation menjadi 409, error lain menjadi 500 generik. Tambahkan test yang memastikan pesan error dari Postgres tidak pernah sampai ke client.
-- [ ] **TCK-304 Test handler create.** Test dengan `httptest` untuk body valid, body bukan JSON, dan field yang kurang.
+- [ ] **TCK-302 JSON recovery.** Replace `gin.Recovery()` with middleware that logs the panic with its stack trace and `request_id`, then returns a 500 in the standard error format.
+- [ ] **TCK-303 Don't leak database errors.** Map unique violations to 409 and every other error to a generic 500. Add a test proving Postgres error messages never reach the client.
+- [ ] **TCK-304 Create handler tests.** `httptest` tests for a valid body, a non-JSON body, and missing fields.
 
-## Bulan 4: task menengah, logika bisnis, pagination, validasi
+## Month 4: intermediate tasks, business logic, pagination, validation
 
-- [ ] ⭐ **TCK-401 List tiket dengan pagination.** Endpoint `GET /tickets?page=1&per_page=20&status=open&priority=high`. Nilai `per_page` maksimal 100. Response menyertakan `meta: {page, per_page, total}`.
-- [ ] ⭐ **TCK-402 Alur status.** Transisi yang boleh: `open → in_progress → resolved → closed` dan `resolved → in_progress` (reopen). Transisi lain ditolak dengan 422. Tulis table-driven test untuk semua kombinasi.
-- [ ] **TCK-403 Assign tiket.** Hanya user dengan role `agent` yang boleh menjadi assignee. Assign otomatis mengubah status `open` menjadi `in_progress`.
+- [ ] ⭐ **TCK-401 Ticket list with pagination.** Endpoint `GET /tickets?page=1&per_page=20&status=open&priority=high`. `per_page` is capped at 100. The response includes `meta: {page, per_page, total}`.
+- [ ] ⭐ **TCK-402 Status workflow.** Allowed transitions: `open → in_progress → resolved → closed` and `resolved → in_progress` (reopen). Any other transition is rejected with 422. Write a table-driven test covering every combination.
+- [ ] **TCK-403 Assign a ticket.** Only users with the `agent` role can be assignees. Assigning automatically moves status `open` to `in_progress`.
 
-## Bulan 5: dokumentasi dan keamanan
+## Month 5: documentation and security
 
-- [ ] ⭐ **TCK-501 Register dan login.** Password di-hash dengan bcrypt. Login mengembalikan JWT HS256. Tambahkan `JWT_SECRET` (minimal 32 karakter, wajib ada) dan `ACCESS_TOKEN_TTL` ke config.
-- [ ] ⭐ **TCK-502 Middleware auth.** Semua `/tickets` wajib memakai token. `reporter_id` diambil dari klaim token, bukan dari body (hapus TODO di `service/ticket_service.go`).
-- [ ] ⭐ **TCK-503 Hak akses (cegah IDOR).** Reporter hanya bisa melihat tiketnya sendiri. Agent bisa melihat tiket yang di-assign kepadanya. Admin bisa melihat semua. Hanya admin yang boleh `DELETE`. Tambahkan test untuk setiap role.
-- [ ] **TCK-504 Perlindungan data sensitif.** Rate limit untuk `/auth/login`, email dimasking di log (`s***@mail.com`), dan test yang memastikan `password_hash` tidak pernah muncul di response.
-- [ ] ⭐ **TCK-505 Dokumentasi OpenAPI.** Jalankan `swag init`, sajikan Swagger UI di `/docs`, dan beri anotasi pada semua endpoint termasuk skema error-nya.
+- [ ] ⭐ **TCK-501 Register and login.** Passwords are hashed with bcrypt. Login returns an HS256 JWT. Add `JWT_SECRET` (at least 32 characters, required) and `ACCESS_TOKEN_TTL` to the config.
+- [ ] ⭐ **TCK-502 Auth middleware.** Every `/tickets` route requires a token. `reporter_id` comes from the token claims, not the body (remove the TODO in `service/ticket_service.go`).
+- [ ] ⭐ **TCK-503 Access control (prevent IDOR).** Reporters see only their own tickets. Agents see tickets assigned to them. Admins see everything. Only admins may `DELETE`. Add tests for every role.
+- [ ] **TCK-504 Sensitive data protection.** Rate limit `/auth/login`, mask emails in logs (`s***@mail.com`), and add a test proving `password_hash` never appears in a response.
+- [ ] ⭐ **TCK-505 OpenAPI docs.** Run `swag init`, serve Swagger UI at `/docs`, and annotate every endpoint including its error schema.
 
-## Bulan 6: task besar, rilis, serah terima
+## Month 6: large tasks, release, handover
 
-- [ ] **TCK-601 Migrasi database berversi.** Ganti `AutoMigrate` dengan `golang-migrate` (`migrations/0001_init.up.sql` / `.down.sql`) dan tambahkan tabel `comments`.
-- [ ] **TCK-602 Komentar tiket.** Endpoint `POST` dan `GET /tickets/{id}/comments` dengan aturan akses yang sama seperti TCK-503.
-- [ ] ⭐ **TCK-603 Alur rilis.** CI membangun image. Merge ke `main` di-deploy ke staging, tag `v*` di-deploy ke production. Perbarui `CHANGELOG.md` dan buat tag `v1.0.0`.
-- [ ] **TCK-604 Serah terima.** Tulis `HANDOVER.md` berisi cara menjalankan, daftar env var, alur deploy, known issues, dan saran ke depan. Siapkan presentasi 10 menit.
+- [ ] **TCK-601 Versioned database migrations.** Replace `AutoMigrate` with `golang-migrate` (`migrations/0001_init.up.sql` / `.down.sql`) and add a `comments` table.
+- [ ] **TCK-602 Ticket comments.** `POST` and `GET /tickets/{id}/comments` with the same access rules as TCK-503.
+- [ ] ⭐ **TCK-603 Release flow.** CI builds the image. Merging to `main` deploys to staging, a `v*` tag deploys to production. Update `CHANGELOG.md` and tag `v1.0.0`.
+- [ ] **TCK-604 Handover.** Write `HANDOVER.md` covering how to run it, the env var list, the deploy flow, known issues and recommendations. Prepare a 10-minute presentation.

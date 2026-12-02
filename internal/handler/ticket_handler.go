@@ -22,10 +22,10 @@ func (h *TicketHandler) Register(r gin.IRouter) {
 	g := r.Group("/tickets")
 	g.POST("", h.create)
 	g.GET("/:id", h.get)
-	g.GET("", notImplemented)                // TCK-401: list + pagination + filters
-	g.PATCH("/:id/status", notImplemented)   // TCK-402: status transitions
-	g.PATCH("/:id/assignee", notImplemented) // TCK-403: assign to an agent
-	g.DELETE("/:id", notImplemented)         // TCK-503: admin only
+	g.GET("", notImplemented)                // todo: list + pagination + filters
+	g.PATCH("/:id/status", notImplemented)   // todo: status transitions
+	g.PATCH("/:id/assignee", notImplemented) // todo: assign to an agent
+	g.DELETE("/:id", notImplemented)         // todo: admin only
 }
 
 // create godoc
@@ -40,7 +40,7 @@ func (h *TicketHandler) Register(r gin.IRouter) {
 func (h *TicketHandler) create(c *gin.Context) {
 	var in service.CreateTicketInput
 	if err := c.ShouldBindJSON(&in); err != nil {
-		// TCK-301: return per-field validation errors instead of the raw validator text
+		// todo: return per-field validation errors instead of the raw validator text
 		apperror.Respond(c, apperror.BadRequest(err.Error()))
 		return
 	}

@@ -38,7 +38,7 @@ func main() {
 		log.Error("database connection failed", "err", err)
 		os.Exit(1)
 	}
-	// shortcut: AutoMigrate on boot, replace with versioned migrations in TCK-601
+	// shortcut: AutoMigrate on boot, replace with versioned migrations
 	if err := db.AutoMigrate(&model.User{}, &model.Ticket{}); err != nil {
 		log.Error("migration failed", "err", err)
 		os.Exit(1)

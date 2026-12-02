@@ -14,7 +14,7 @@ import (
 
 func NewRouter(log *slog.Logger, db *gorm.DB) *gin.Engine {
 	r := gin.New()
-	// TCK-302: replace gin.Recovery with a JSON recovery that logs the panic
+	// todo: replace gin.Recovery with a JSON recovery that logs the panic
 	r.Use(middleware.RequestID(), middleware.Logger(log), gin.Recovery())
 
 	r.GET("/healthz", handler.Health(db))

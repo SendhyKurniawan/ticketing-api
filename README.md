@@ -2,7 +2,7 @@
 
 A REST API for an internal helpdesk: users report tickets, agents work on them, admins manage everything. Built with Go and Gin.
 
-The project is developed the way a maintenance team works: every change starts as a ticket (see [docs/TICKETS.md](docs/TICKETS.md)), lands through a pull request with tests, and is released with a tag and a changelog entry.
+The project is developed the way a maintenance team works: every change starts as a ticket, lands through a pull request with tests, and is released with a tag and a changelog entry.
 
 ## Stack
 
@@ -41,11 +41,11 @@ All endpoints live under `/api/v1`. Errors always have the same shape:
 |---|---|---|
 | `POST` | `/tickets` | done |
 | `GET` | `/tickets/{id}` | done |
-| `GET` | `/tickets` | TCK-401 |
-| `PATCH` | `/tickets/{id}/status` | TCK-402 |
-| `PATCH` | `/tickets/{id}/assignee` | TCK-403 |
-| `DELETE` | `/tickets/{id}` | TCK-503 |
-| `POST` | `/auth/register`, `/auth/login` | TCK-501 |
+| `GET` | `/tickets` | planned |
+| `PATCH` | `/tickets/{id}/status` | planned |
+| `PATCH` | `/tickets/{id}/assignee` | planned |
+| `DELETE` | `/tickets/{id}` | planned |
+| `POST` | `/auth/register`, `/auth/login` | planned |
 
 Create a ticket (`title` 5–200 chars, `priority` is `low`, `medium` or `high`):
 
@@ -53,7 +53,7 @@ Create a ticket (`title` 5–200 chars, `priority` is `low`, `medium` or `high`)
 curl -X POST localhost:8080/api/v1/tickets   -H "Content-Type: application/json"   -d '{"title":"Printer on floor 3 is offline","description":"Shows error E-42","priority":"high","reporter_id":1}'
 ```
 
-`reporter_id` comes from the request body for now; TCK-502 moves it to the JWT.
+`reporter_id` comes from the request body for now; it will come from the JWT once auth is added.
 
 ## Project structure
 
@@ -77,10 +77,10 @@ A request flows `handler → service → repository`. Handlers never touch the d
 | Environment | Trigger | Config |
 |---|---|---|
 | dev | local / any branch | `.env` |
-| staging (planned, TCK-603) | merge to `main` | environment variables on the server |
-| production (planned, TCK-603) | tag `v*` | environment variables on the server |
+| staging (planned) | merge to `main` | environment variables on the server |
+| production (planned) | tag `v*` | environment variables on the server |
 
-Today CI runs gofmt, vet, tests and a Docker build on every push; automatic deploys come with TCK-603.
+Today CI runs gofmt, vet, tests and a Docker build on every push; automatic deploys are planned.
 
 Secrets are never committed. `.env` is git-ignored; `.env.example` lists the variables.
 

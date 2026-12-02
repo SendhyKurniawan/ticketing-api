@@ -17,7 +17,7 @@ type CreateTicketInput struct {
 	Title       string         `json:"title" binding:"required,min=5,max=200"`
 	Description string         `json:"description" binding:"max=5000"`
 	Priority    model.Priority `json:"priority" binding:"omitempty,oneof=low medium high"`
-	// TODO(TCK-502): take the reporter from the JWT claims, not the request body.
+	// TODO: take the reporter from the JWT claims, not the request body.
 	ReporterID uint `json:"reporter_id" binding:"required"`
 }
 

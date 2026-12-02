@@ -10,7 +10,7 @@ Go, Gin, GORM, PostgreSQL, log/slog, Docker, GitHub/Gitea Actions.
 
 ## Running it
 
-Requirements: Go 1.23+ and Docker.
+Requirements: Go 1.25+ and Docker.
 
 ```bash
 cp .env.example .env
